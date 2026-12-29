@@ -280,9 +280,9 @@ for m6 in range(0,30):
 # ---------- title ----------
 land=~np.load(PROC+'west.npy');tot=(np.load(PROC+'m_all.npy')&land).sum()*g3.AC;n100=int((T0.acres>=100).sum());a100=T0.acres[T0.acres>=100].sum()
 TC=11.6
-tx(TC,46.02,'ASPENS OF THE FRONT RANGE',CZ7,64,ha='center');tx(TC,45.155,'The great groves, and the empty country between them',CI5,42,RUST,'center')
+tx(TC,46.02,'ASPENS OF THE FRONT RANGE',CZ7,64,ha='center');tx(TC,45.155,'Largest continuous groves east of the Continental Divide',CI5,42,RUST,'center')
 sheet.plot([TC-5.2,TC-.16],[44.86]*2,color=INK,lw=.8);sheet.plot([TC+.16,TC+5.2],[44.86]*2,color=INK,lw=.8);sheet.plot([TC],[44.86],marker='D',color=RUST,ms=7)
-_seg=[('Quaking aspen, ',CG5),('Populus tremuloides',CI5),(', east of the Continental Divide  ·  Nederland to Cripple Creek, Colorado',CG5)];_w=[TextPath((0,0),t+'|',size=20,prop=f).get_extents().x1/72-TextPath((0,0),'|',size=20,prop=f).get_extents().x1/72 for t,f in _seg];_x=TC-sum(_w)/2
+_seg=[('Quaking aspen, ',CG5),('Populus tremuloides',CI5),('  ·  Nederland to Cripple Creek, Colorado',CG5)];_w=[TextPath((0,0),t+'|',size=20,prop=f).get_extents().x1/72-TextPath((0,0),'|',size=20,prop=f).get_extents().x1/72 for t,f in _seg];_x=TC-sum(_w)/2
 for (t,f),w in zip(_seg,_w): tx(_x,44.46,t,f,20);_x+=w
 tx(TC,44.04,f'{n100} groves of 100 acres or more  ·  about {round(tot,-3):,.0f} acres of aspen in all',CG6,18,RUSTD,'center')
 # locator
@@ -295,85 +295,54 @@ fr=[c(*inv.transform(*p)) for p in((FE0,FN0),(FE0,FN1),(FE1,FN1),(FE1,FN0))];she
 p=c(-104.99,39.74);sheet.plot(*p,marker='o',ms=3.6,color=INK);tx(p[0]+.1,p[1],'Denver',CG6,10.5,va='center');tx(lx+.72,ly+.32,'COLORADO',CZ5,9.5,INK2,'center')
 
 # ---------- plates below the map ----------
-TOP=8.12
-def head(x,w,t,sub=None):
-    tx(x,TOP,t,CZ7,15.5);sheet.plot([x,x+w],[TOP-.12]*2,color=INK,lw=.8)
-    if sub: tx(x,TOP-.36,sub,CI5,11.6,INK2)
+TOP=8.02
+def head(x,w,t,y=TOP):
+    tx(x,y,t,CZ7,20);sheet.plot([x,x+w],[y-.16]*2,color=INK,lw=.9)
 # 1 grove list
-x0=1.0;NL=24;head(x0,7.5,'LARGEST CONTINUOUS GROVES','Named for the nearest mapped place; numbers rank by size')
-rows=[i for i in range(1,NL+1)];y=TOP-.68;tx(x0+4.62,y,'elevation, ft',CI5,10.6,INK2,'center');tx(x0+5.95,y,'acres',CI5,10.6,INK2,'right')
+x0,w0,NL,RH=1.0,9.3,20,.318;head(x0,w0,'LARGEST CONTINUOUS GROVES');y=TOP-.52
+for xx,t,h_ in((x0+.5,'nearest mapped place','left'),(x0+3.5,'area','left'),(x0+6.0,'elevation, ft','center'),(x0+7.55,'acres','right')): tx(xx,y,t,CI5,14,INK2,h_)
 mx=T0.acres.iloc[0]
-for i in rows:
-    y=TOP-.68-.262*i;r=T0.loc[i];nm,rg=NAMES[i]
-    tx(x0+.24,y,str(i),CG7,11.4,RUST,'right');tx(x0+.36,y,nm,CG7,12.2);tx(x0+2.6,y,rg,CI5,11.2,INK2)
-    tx(x0+4.62,y,f'{round(r.zmin,-1):,.0f}–{round(r.zmax,-1):,.0f}',CG5,11.2,INK2,'center');tx(x0+5.95,y,f'{r.acres:,.0f}',CG7,12)
-    sheet.texts[-1].set_ha('right');sheet.add_patch(Rectangle((x0+6.07,y-.015),1.43*r.acres/mx,.13,fc=GOLD,ec=RUSTD,lw=.45))
-# 2 watershed map
-x1=9.0;w1=4.55;head(x1,w1,'THICK AND THIN','Share of watershed land under aspen (blank: mostly off the map)')
-hh=TOP-.52-1.02;ih=hh-.42;iw=ih*MW/MH
-ix=x1+(w1-iw)/2;ia=fig.add_axes([ix/SW,1.22/SH,iw/SW,ih/SH],zorder=3);ia.set(xlim=(FE0,FE1),ylim=(FN0,FN1),xticks=[],yticks=[]);ia.patch.set_facecolor('#E9E1CB')
-for sp in ia.spines.values(): sp.set(color=INK,lw=.8)
-BR=[0,1,2.5,5,10,21];CL=['#EFE6CB','#E8D59A','#E3BE5E','#DE9A1E','#A3521A']
-for n,r in H.iterrows():
-    cc=CL[np.searchsorted(BR[1:-1],r.pct,'right')] if r.land>=11000 else '#E9E1CB'
-    for p in getattr(r.geometry,'geoms',[r.geometry]):
-        if p.geom_type=='Polygon':ia.add_patch(MP(np.asarray(p.exterior.coords)[:,:2],fc=cc,ec='#6B5A3C',lw=.45))
-for n,t,dx,dy in(('Beaver Creek','Beaver Cr.',0,0),('Bear Creek','Bear Cr.',0,0),('Headwates Tarryall Creek','Upper\nTarryall Cr.',0,0),('Middle Clear Creek','Clear Cr.',0,0),('West Plum Creek','West\nPlum Cr.',0,0),('Outlet North Fork South Platte River','Lower\nNorth Fork',0,0),('South Fork South Platte River','South Fork\nS. Platte',0,0)):
-    g=H.geometry[n];p=max(getattr(g,'geoms',[g]),key=lambda a:a.area).representative_point();dk=H.pct[n]>=10
-    ia.text(p.x+dx,p.y+dy,f'{t}\n{H.pct[n]:.1f}%' if H.pct[n]<10 else f'{t}\n{H.pct[n]:.0f}%',fontproperties=CG7,fontsize=8.6,color=HALO if dk else INK,ha='center',va='center',linespacing=.92)
-for i,cc in enumerate(CL):
-    sheet.add_patch(Rectangle((x1+i*w1/5,.98),w1/5,.12,fc=cc,ec='#6B5A3C',lw=.45));tx(x1+(i+.5)*w1/5,.79,['under 1%','1–2.5','2.5–5','5–10','over 10%'][i],CG6,9.8,INK2,'center')
-# 3 key + habitat
-x2=14.05;w2=4.1;head(x2,w2,'MAP KEY');y=TOP-.42;dy=.3
-def sw(y,**k): sheet.add_patch(Rectangle((x2,y-.03),.42,.16,**k))
-def kt(y,t): tx(x2+.56,y,t,CG5,11.6)
-sw(y,fc=GOLD,ec=RUSTD,lw=.6);kt(y,'Continuous grove, 100 acres or more');y-=dy
-sw(y,fc=PALE,ec='none');kt(y,'Smaller or broken aspen');y-=dy
-sheet.plot([x2,x2+.42],[y+.05]*2,color=RUSTD,lw=1.5,ls=(0,(5,2,1.2,2)));kt(y,'Continental Divide');y-=dy
-sheet.plot([x2,x2+.42],[y+.05]*2,color='#38482F',lw=1,ls=(0,(1,2.2)));kt(y,'Wilderness boundary');y-=dy
-sheet.plot([x2,x2+.42],[y+.05]*2,color='#6A5640',lw=1.3);kt(y,'Highway');sheet.plot([x2+1.75,x2+2.17],[y+.05]*2,color='#6A5640',lw=.6);tx(x2+2.31,y,'Other main road',CG5,11.6);y-=dy
-sheet.plot([x2+.21],[y+.05],marker='^',ms=6.5,mfc='#4A3A26',mec=HALO);kt(y,'Summit');sheet.plot([x2+1.96],[y+.05],marker='D',ms=4,mfc=HALO,mec='#4A3A26');tx(x2+2.31,y,'Pass',CG5,11.6);y-=dy*1.55
-tx(x2,y,'HABITAT',CZ7,12.5);sheet.plot([x2,x2+w2],[y-.09]*2,color=INK,lw=.5);y-=.34
-for _,t,cc in HAB[:-1]: sw(y,fc=cc,ec='#6B5A3C',lw=.35);kt(y,t);y-=.285
-y-=.08
-import textwrap
-def para(x,y,w,txt,s=10.8,lead=None,c=INK,lh=.178):
-    """Wrapped paragraph by measured width; optional bold lead-in."""
-    words=txt.split();ln=[];cur=''
-    x_=x;first=True
-    if lead: tx(x,y,lead,CG7,s,c);off_=size(lead+' ',CG7,s)[0]+.05
-    else: off_=0
-    for wd in words:
+for i in range(1,NL+1):
+    y=TOP-.55-RH*i;r=T0.loc[i];nm,rg=NAMES[i]
+    tx(x0+.34,y,str(i),CG7,15.5,RUST,'right');tx(x0+.5,y,nm,CG7,16.5);tx(x0+3.5,y,rg,CI5,15.5,INK2)
+    tx(x0+6.0,y,f'{round(r.zmin,-1):,.0f}–{round(r.zmax,-1):,.0f}',CG5,15.5,INK2,'center');tx(x0+7.55,y,f'{r.acres:,.0f}',CG7,16.5,ha='right')
+    sheet.add_patch(Rectangle((x0+7.72,y-.02),(w0-7.72)*r.acres/mx,.18,fc=GOLD,ec=RUSTD,lw=.5))
+# 2 habitat
+x1,w1=11.15,4.75;head(x1,w1,'HABITAT');y=TOP-.62
+for _,t,cc in HAB[:-1]:
+    sheet.add_patch(Rectangle((x1,y-.08),.66,.29,fc=cc,ec='#6B5A3C',lw=.5));tx(x1+.86,y,t,CG5,16.5);y-=.487
+# 3 map key, two columns
+x2,w2=16.75,6.25;head(x2,w2,'MAP KEY');K2=x2+3.45
+def kt(x,y,t): tx(x+.8,y,t,CG5,16.5)
+def ln_(x,y,**k): sheet.plot([x,x+.6],[y+.065]*2,**k)
+y=TOP-.62
+sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=GOLD,ec=RUSTD,lw=.8));kt(x2,y,'Continuous grove, 100 acres or more');y-=.44
+sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=PALE,ec='none'));kt(x2,y,'Smaller or broken aspen');y-=.44
+ln_(x2,y,color=RUSTD,lw=2.2,ls=(0,(5,2,1.2,2)));kt(x2,y,'Continental Divide');ln_(K2,y,color='#38482F',lw=1.6,ls=(0,(1,2.2)));kt(K2,y,'Wilderness');y-=.44
+ln_(x2,y,color='#6A5640',lw=2.1);kt(x2,y,'Highway');ln_(K2,y,color='#6A5640',lw=.9);kt(K2,y,'Other main road');y-=.44
+sheet.plot([x2+.3],[y+.065],marker='^',ms=10,mfc='#4A3A26',mec=HALO);kt(x2,y,'Summit');sheet.plot([K2+.3],[y+.065],marker='D',ms=7,mfc=HALO,mec='#4A3A26',mew=1.3);kt(K2,y,'Pass')
+# 4 sources
+def para(x,y,w,txt,s,lead,lh):
+    """Wrapped paragraph by measured width with a bold lead-in."""
+    tx(x,y,lead,CG7,s);off_=size(lead,CG7,s)[0]+.09;cur='';first=True
+    for wd in txt.split():
         t=(cur+' '+wd).strip()
-        if size(t,CG5,s)[0]+(off_ if first else 0)>w: tx(x+(off_ if first else 0),y,cur,CG5,s,c);y-=lh;first=False;cur=wd
+        if size(t,CG5,s)[0]+(off_ if first else 0)>w: tx(x+(off_ if first else 0),y,cur,CG5,s);y-=lh;first=False;cur=wd
         else: cur=t
-    tx(x+(off_ if first else 0),y,cur,CG5,s,c);return y-lh
-# 4 elevation chart + definitions + sources
-x3=18.6;w3=4.4;head(x3,w3,'WHERE IT GROWS','Acres of aspen by elevation')
-Zf=Z*3.28084;mm=np.load(PROC+'m_all.npy')&land;bn=np.arange(8000,11500,500);v=[(mm&(Zf>=a)&(Zf<a+500)).sum()*g3.AC for a in bn];y=TOP-.66
-for a,u in zip(bn[::-1],v[::-1]):
-    tx(x3+1.12,y,f'{a:,}–{a+500:,}',CG5,10.4,INK2,'right');sheet.add_patch(Rectangle((x3+1.22,y-.02),2.5*u/max(v),.14,fc=GOLD,ec=RUSTD,lw=.45));tx(x3+1.3+2.5*u/max(v),y,f'{round(u,-2):,.0f}',CG6,10.4);y-=.199
-y-=.2;tx(x3,y,'WITHIN FIVE MILES',CZ7,12.5);sheet.plot([x3,x3+w3],[y-.09]*2,color=INK,lw=.5);y-=.29;tx(x3,y,'Share of the surrounding land under aspen',CI5,11.6,INK2);y-=.27
-G5=[('Bison Reservoir',*loc('Bison Reservoir','Reservoir')),('Kenosha Pass',*loc('Kenosha Pass','Gap'))]+[(n,*loc(n,'Populated Place')) for n in('Como','Central City','Nederland','Bailey','Evergreen','Deckers')]+[('Guanella Pass',*loc('Guanella Pass','Gap'))]
-v5=[]
-for n,E,N in G5:
-    j=int((E-FE0)/10);i=int((FN1-N)/10);i0,j0=max(0,i-805),max(0,j-805);sl_=(slice(i0,i+805),slice(j0,j+805));a,b=np.ogrid[i0-i:min(land.shape[0],i+805)-i,j0-j:min(land.shape[1],j+805)-j];k_=(a*a+b*b<804.67**2)&land[sl_];v5.append((100*mm[sl_][k_].mean(),n))
-for u,n in sorted(v5)[::-1]:
-    tx(x3+1.12,y,n,CG5,10.4,INK2,'right');sheet.add_patch(Rectangle((x3+1.22,y-.02),2.5*u/max(v5)[0],.14,fc=GOLD,ec=RUSTD,lw=.45));tx(x3+1.3+2.5*u/max(v5)[0],y,f'{u:.0f}%' if u>=9.5 else f'{u:.1f}%',CG6,10.4);y-=.199
-print(sorted(v5))
-y-=.12;tx(x3,y,'SOURCES & METHOD',CZ7,12.5);sheet.plot([x3,x3+w3],[y-.09]*2,color=INK,lw=.5);y-=.3
-for l,t in(('Aspen:','classified for this map at 10 m from five Copernicus Sentinel-2 dates, 2022–2025 (July green, fall gold, October bare), trained where LANDFIRE and NLCD agree; approach after Cook et al. 2024, Remote Sensing 16:1619. Modeled, not surveyed.'),
+    tx(x+(off_ if first else 0),y,cur,CG5,s);return y-lh
+y-=.72;head(x2,w2,'SOURCES',y);y-=.47
+for l,t in(('Aspen:','classified at 10 m from Copernicus Sentinel-2 images, 2022–2025, trained where LANDFIRE and NLCD agree; approach after Cook et al. 2024, Remote Sensing 16:1619. Modeled, not surveyed.'),
 ('Grove:','connected aspen canopy, split where it narrows below 30 m. A grove may hold many clones.'),
 ('Habitat:','LANDFIRE LF2024 Existing Vegetation Type; NLCD 2021.'),
 ('Terrain:','USGS 3DEP 1/3 arc-second. Summit heights are read from this model and can run some 10–20 ft low.'),
-('Water, watersheds, roads, names:','USGS NHD, WBD, National Transportation Dataset and GNIS. Watershed shares cover only land inside the map.'),('Wilderness:','USDA Forest Service.')):
-    y=para(x3,y,w3,t,10.2,l,lh=.163)-.025
-print('sources end y',round(y,2))
-tx(MX+MW,.72,'Projection: UTM zone 13N, WGS 84  ·  Hillshade az 315°  ·  Map by Peter Caprio  ·  Generated with Claude Code',CI5,10,INK2,'right')
+('Water, watersheds, roads, names:','USGS NHD, WBD, National Transportation Dataset, GNIS. Watershed percentages cover only land on the map.'),('Wilderness:','USDA Forest Service.')):
+    y=para(x2,y,w2,t,13.5,l,.235)-.05
+print('sources end y',round(y,2),'(credit line at .76)')
+tx(MX+MW,.76,'Projection: UTM zone 13N, WGS 84  ·  Hillshade az 315°  ·  Map by Peter Caprio  ·  Generated with Claude Code',CI5,12,INK2,'right')
 
 rep=map_qa.audit(fig,map_ax=ax,profile='poster');print(rep.summary());print('dropped:',dropped)
 os.makedirs('output',exist_ok=True);map_qa.save_overlay(fig,rep,PROC+'qa.png',scale=min(1,60/DPI))
 out='output/front-range-aspens-24x48' if DPI>=300 else PROC+'preview'
 from PIL import Image;Image.MAX_IMAGE_PIXELS=None
-im=Image.frombuffer('RGBA',fig.canvas.get_width_height(),fig.canvas.buffer_rgba()).convert('RGB');im.save(out+('.jpg' if DPI>=300 else '.png'),**({'quality':93,'dpi':(DPI,DPI),'subsampling':0} if DPI>=300 else {}))
+im=Image.frombuffer('RGBA',fig.canvas.get_width_height(),fig.canvas.buffer_rgba()).convert('RGB');im.save(out+('.jpg' if DPI>=300 else '.png'),**({'quality':90,'dpi':(DPI,DPI),'subsampling':0} if DPI>=300 else {}))
 if DPI>=300: im.save(out+'.pdf',resolution=DPI,quality=92)

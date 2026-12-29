@@ -1,6 +1,6 @@
 # Aspens of the Front Range
 
-A 24×48 in wall map (1:175,000) of the largest continuous aspen groves east of the Continental Divide, Nederland to Cripple Creek, and of the country where aspen is scarce.
+A 24×48 in wall map (1:175,000) of the largest continuous aspen groves east of the Continental Divide, Nederland to Cripple Creek.
 
 Finished map: `output/front-range-aspens-24x48.jpg` and `.pdf` (300 dpi).
 
