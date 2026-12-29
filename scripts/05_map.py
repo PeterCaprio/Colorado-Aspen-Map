@@ -234,10 +234,7 @@ for n in('Elevenmile Canyon Reservoir','Spinney Mountain Reservoir','Antero Rese
     if len(g):
         g=max(g,key=lambda a:a.area);c=g.centroid;w=(g.bounds[2]-g.bounds[0])/SC/2;a,b=n.rsplit(' ',1) if len(n)>16 else (n,None)
         point_label(X(c.x),Y(c.y),[(a,CI5,9.2,WTXT)]+([(b,CI5,9.2,WTXT)] if b else []),r=.08+w*.6,maxd=1.0)
-H=q('huc10').set_index('name')
-def note(n,label,E,N): r=H.loc[n];area(f'{label}\n{r.pct:.1f}% aspen',E,N,11.5,'#4B4637',f=CI6,alpha=.95,sp=False,rad=1.3)
-note('Bear Creek','Bear Creek watershed',472000,4383000);note('Outlet North Fork South Platte River','Lower North Fork canyons',476000,4366000);note('West Plum Creek','West Plum Creek watershed',496000,4344000);note('Beaver Creek','Beaver Creek watershed',488000,4287000);note('South Fork South Platte River','South Fork South Platte',428000,4303000);note('Lost Creek-South Platte River','Lost Creek & the Platte canyon',470500,4334500)
-for t,E,N,s in(('SOUTH PARK',437000,4334000,16.5),('PIKES PEAK\nMASSIF',498500,4301500,12),('RAMPART RANGE',495000,4331000,12.5),('TARRYALL MOUNTAINS',455000,4344000,11.5),('KENOSHA MTNS',448000,4358500,10.5),('PLATTE RIVER MTNS',452500,4367500,10.5),('ARKANSAS HILLS',424000,4280500,11),('PUMA HILLS',454500,4316000,10.5),('GREAT PLAINS',501000,4383000,14),('THIRTYNINE MILE\nVOLCANIC FIELD',460500,4292500,11),('WEST OF THE DIVIDE\nASPEN NOT SHOWN',424500,4406000,11.5),('LOST CREEK\nWILDERNESS',461000,4346000,9.8),('MOUNT EVANS\nWILDERNESS',450000,4381000,9.4)):
+for t,E,N,s in(('SOUTH PARK',437000,4334000,16.5),('PIKES PEAK\nMASSIF',498500,4301500,12),('RAMPART RANGE',495000,4331000,12.5),('TARRYALL MOUNTAINS',455000,4344000,11.5),('KENOSHA MTNS',448000,4358500,10.5),('PLATTE RIVER MTNS',452500,4367500,10.5),('ARKANSAS HILLS',424000,4280500,11),('PUMA HILLS',454500,4316000,10.5),('GREAT PLAINS',501000,4383000,14),('THIRTYNINE MILE\nVOLCANIC FIELD',460500,4292500,11),('LOST CREEK\nWILDERNESS',461000,4346000,9.8),('MOUNT EVANS\nWILDERNESS',450000,4381000,9.4)):
     area(t,E,N,s,'#3A4B30' if 'WILD' in t else '#4B4637',alpha=.78)
 
 # ---------- scale box ----------
@@ -280,11 +277,10 @@ for m6 in range(0,30):
 # ---------- title ----------
 land=~np.load(PROC+'west.npy');tot=(np.load(PROC+'m_all.npy')&land).sum()*g3.AC;n100=int((T0.acres>=100).sum());a100=T0.acres[T0.acres>=100].sum()
 TC=11.6
-tx(TC,46.02,'ASPENS OF THE FRONT RANGE',CZ7,64,ha='center');tx(TC,45.155,'Largest continuous groves east of the Continental Divide',CI5,42,RUST,'center')
-sheet.plot([TC-5.2,TC-.16],[44.86]*2,color=INK,lw=.8);sheet.plot([TC+.16,TC+5.2],[44.86]*2,color=INK,lw=.8);sheet.plot([TC],[44.86],marker='D',color=RUST,ms=7)
-_seg=[('Quaking aspen, ',CG5),('Populus tremuloides',CI5),('  ·  Nederland to Cripple Creek, Colorado',CG5)];_w=[TextPath((0,0),t+'|',size=20,prop=f).get_extents().x1/72-TextPath((0,0),'|',size=20,prop=f).get_extents().x1/72 for t,f in _seg];_x=TC-sum(_w)/2
-for (t,f),w in zip(_seg,_w): tx(_x,44.46,t,f,20);_x+=w
-tx(TC,44.04,f'{n100} groves of 100 acres or more  ·  about {round(tot,-3):,.0f} acres of aspen in all',CG6,18,RUSTD,'center')
+tx(TC,46.02,'ASPENS OF THE FRONT RANGE',CZ7,64,ha='center');tx(TC,45.155,'Nederland to Cripple Creek, Colorado',CI5,42,RUST,'center')
+sheet.plot([TC-5.2,TC-.16],[44.8]*2,color=INK,lw=.8);sheet.plot([TC+.16,TC+5.2],[44.8]*2,color=INK,lw=.8);sheet.plot([TC],[44.8],marker='D',color=RUST,ms=7)
+_seg=[('Quaking aspen  ·  ',CG5),('Populus tremuloides',CI5)];_w=[TextPath((0,0),t+'|',size=20,prop=f).get_extents().x1/72-TextPath((0,0),'|',size=20,prop=f).get_extents().x1/72 for t,f in _seg];_x=TC-sum(_w)/2
+for (t,f),w in zip(_seg,_w): tx(_x,44.3,t,f,20);_x+=w
 # locator
 lx,ly,lw_,lh=20.55,44.35,2.45,2.45*.733
 c=lambda lo,la:((lo+109.06)/(109.06-102.04)*lw_+lx,(la-36.99)/(41.0-36.99)*lh+ly)
@@ -300,7 +296,7 @@ def head(x,w,t,y=TOP):
     tx(x,y,t,CZ7,20);sheet.plot([x,x+w],[y-.16]*2,color=INK,lw=.9)
 # 1 grove list
 x0,w0,NL,RH=1.0,9.3,20,.318;head(x0,w0,'LARGEST CONTINUOUS GROVES');y=TOP-.52
-for xx,t,h_ in((x0+.5,'nearest mapped place','left'),(x0+3.5,'area','left'),(x0+6.0,'elevation, ft','center'),(x0+7.55,'acres','right')): tx(xx,y,t,CI5,14,INK2,h_)
+for xx,t,h_ in((x0+.5,'name','left'),(x0+3.5,'area','left'),(x0+6.0,'elevation, ft','center'),(x0+7.55,'acres','right')): tx(xx,y,t,CI5,14,INK2,h_)
 mx=T0.acres.iloc[0]
 for i in range(1,NL+1):
     y=TOP-.55-RH*i;r=T0.loc[i];nm,rg=NAMES[i]
@@ -316,8 +312,8 @@ x2,w2=16.75,6.25;head(x2,w2,'MAP KEY');K2=x2+3.45
 def kt(x,y,t): tx(x+.8,y,t,CG5,16.5)
 def ln_(x,y,**k): sheet.plot([x,x+.6],[y+.065]*2,**k)
 y=TOP-.62
-sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=GOLD,ec=RUSTD,lw=.8));kt(x2,y,'Continuous grove, 100 acres or more');y-=.44
-sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=PALE,ec='none'));kt(x2,y,'Smaller or broken aspen');y-=.44
+sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=GOLD,ec=RUSTD,lw=.8));kt(x2,y,'Grove, 100+ acres');y-=.44
+sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=PALE,ec='none'));kt(x2,y,'Other aspen');sheet.add_patch(Rectangle((K2,y-.08),.6,.29,fc='#C9CDB6',ec='#6B5A3C',lw=.5));kt(K2,y,'Unmapped');y-=.44
 ln_(x2,y,color=RUSTD,lw=2.2,ls=(0,(5,2,1.2,2)));kt(x2,y,'Continental Divide');ln_(K2,y,color='#38482F',lw=1.6,ls=(0,(1,2.2)));kt(K2,y,'Wilderness');y-=.44
 ln_(x2,y,color='#6A5640',lw=2.1);kt(x2,y,'Highway');ln_(K2,y,color='#6A5640',lw=.9);kt(K2,y,'Other main road');y-=.44
 sheet.plot([x2+.3],[y+.065],marker='^',ms=10,mfc='#4A3A26',mec=HALO);kt(x2,y,'Summit');sheet.plot([K2+.3],[y+.065],marker='D',ms=7,mfc=HALO,mec='#4A3A26',mew=1.3);kt(K2,y,'Pass')
@@ -331,11 +327,14 @@ def para(x,y,w,txt,s,lead,lh):
         else: cur=t
     tx(x+(off_ if first else 0),y,cur,CG5,s);return y-lh
 y-=.72;head(x2,w2,'SOURCES',y);y-=.47
-for l,t in(('Aspen:','classified at 10 m from Copernicus Sentinel-2 images, 2022–2025, trained where LANDFIRE and NLCD agree; approach after Cook et al. 2024, Remote Sensing 16:1619. Modeled, not surveyed.'),
-('Grove:','connected aspen canopy, split where it narrows below 30 m. A grove may hold many clones.'),
-('Habitat:','LANDFIRE LF2024 Existing Vegetation Type; NLCD 2021.'),
-('Terrain:','USGS 3DEP 1/3 arc-second. Summit heights are read from this model and can run some 10–20 ft low.'),
-('Water, watersheds, roads, names:','USGS NHD, WBD, National Transportation Dataset, GNIS. Watershed percentages cover only land on the map.'),('Wilderness:','USDA Forest Service.')):
+for l,t in(('Aspen:','Copernicus Sentinel-2, 2022–2025; 10 m classification (modeled); method after Cook et al. 2024, Remote Sensing 16:1619'),
+('Grove:','connected canopy, 30 m minimum width'),
+('Habitat:','LANDFIRE LF2024 Existing Vegetation Type; NLCD 2021'),
+('Terrain, summit elevations:','USGS 3DEP 1/3 arc-second'),
+('Water:','USGS National Hydrography Dataset'),
+('Continental Divide:','USGS Watershed Boundary Dataset'),
+('Roads:','USGS National Transportation Dataset'),
+('Names:','USGS GNIS'),('Wilderness:','USDA Forest Service')):
     y=para(x2,y,w2,t,13.5,l,.235)-.05
 print('sources end y',round(y,2),'(credit line at .76)')
 tx(MX+MW,.76,'Projection: UTM zone 13N, WGS 84  ·  Hillshade az 315°  ·  Map by Peter Caprio  ·  Generated with Claude Code',CI5,12,INK2,'right')

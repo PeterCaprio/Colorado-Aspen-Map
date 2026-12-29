@@ -17,3 +17,5 @@ Grove names (`scripts/names.py`) are the nearest useful GNIS place, not official
 
 ## Limits
 Aspen is modeled, not surveyed. Held-out blocks score precision 0.985 and recall 0.967, but only against pixels where LANDFIRE and NLCD already agree, so real accuracy is lower. Streamside willow, some Gambel oak and irrigated strips can be mistaken for aspen. "Continuous" means connected canopy at least 30 m wide, not one genetic clone.
+
+Acreages are aspen canopy only. Summit elevations are read from the 3DEP model and can run 10–20 ft low. Grove names repeat the nearest mapped place, and one grove can hold many clones.
