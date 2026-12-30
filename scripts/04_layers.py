@@ -29,8 +29,6 @@ if __name__=='__main__':
     r[r.tnmfrc.isin([1,2,3])|r.interstate.notna()|r.us_route.notna()|r.state_route.notna()|r.name.fillna('').str.contains('Guanella|Boreas|Gold Camp|Tarryall R|Rampart Range|Phantom C|County Road 62|Oh My God',case=False)].to_file(PROC+'roads.gpkg')
     w=gpd.read_file(RAW+'wild.json').to_crs(CRS);gpd.clip(w,bb.iloc[0]).to_file(PROC+'wild.gpkg');print([list(w[c].unique())[:20] for c in w.columns if 'name' in c.lower()])
     gp=q(RAW+'x_govt/GOVTUNIT_Colorado_State_GPKG.gpkg',layer='GU_Reserve',bbox=b4);print(gp.NAME.dropna().unique()[:60])
-    gl=np.load(PROC+'groves.npy');P=[(shape(a),int(v)) for a,v in shapes(gl,gl>0,8,FT)]
-    G=gpd.GeoDataFrame({'id':[v for _,v in P]},geometry=[a for a,_ in P],crs=CRS).dissolve('id').reset_index();G.to_file(PROC+'groves.gpkg')
     H=q(N,layer='WBDHU10',bbox=b4).to_crs(CRS);H=gpd.clip(H,bb.iloc[0]).reset_index(drop=True);H=H[H.area>4e6].reset_index(drop=True);R=rasterize([(a,i+1) for i,a in enumerate(H.geometry)],m.shape,transform=FT,dtype='int16')
     n=np.bincount(R.ravel(),minlength=len(H)+1)[1:];a=np.bincount(R.ravel(),m.ravel(),minlength=len(H)+1)[1:];H['land']=n*g3.AC;H['aspen']=a*g3.AC;H['pct']=100*a/n;H=H[~H.huc10.str.startswith('14')]
     H[['huc10','name','land','aspen','pct','geometry']].to_file(PROC+'huc10.gpkg');print(H.sort_values('pct')[['name','land','aspen','pct']].round(1).to_string(index=False))

@@ -10,7 +10,7 @@ from matplotlib.path import Path
 from scipy import ndimage as nd;from scipy.spatial import cKDTree
 from shapely.ops import linemerge;from shapely.geometry import box as sbox,LineString
 from pyproj import Transformer
-import map_qa;from grid import *;from names import NAMES
+import map_qa;from grid import *
 g3=importlib.import_module('03_groves');S,FE0,FE1,FN0,FN1=g3.s,g3.FE0,g3.FE1,g3.FN0,g3.FN1
 DPI=int(sys.argv[1]) if len(sys.argv)>1 else 75
 SW,SH=24,48;SC=175000*.0254                      # metres per inch on the sheet
@@ -56,13 +56,13 @@ rd=q('roads');hw=rd[rd.tnmfrc.isin([1,2])|rd.interstate.notna()|rd.us_route.notn
 lines(mi.geometry,colors='#6A5640',linewidths=.55,alpha=.75,zorder=4)
 lines(hw.geometry,colors=HALO,linewidths=2.1,alpha=.8,zorder=4.1);lines(hw.geometry,colors='#6A5640',linewidths=1.05,zorder=4.2)
 T0=pd.read_csv(PROC+'groves.csv').set_index('id');GG=q('groves').set_index('id').geometry
-polys(GG[T0.index[T0.acres>=100]].simplify(6),facecolor='none',edgecolor=RUSTD,linewidth=.32,zorder=5)
+_o=GG[T0.index[T0.acres>=0]].explode(index_parts=False);polys(_o[_o.area>8000].simplify(6),facecolor='none',edgecolor=RUSTD,linewidth=.32,zorder=5)
 dv=west.boundary.intersection(sbox(FE0+60,FN0+60,FE1-60,FN1-60));dv=linemerge(dv) if dv.geom_type!='LineString' else dv
 lines([dv],colors=HALO,linewidths=4.2,alpha=.55,zorder=5.1);ax.add_collection(LineCollection([np.asarray(p.coords)[:,:2] for p in getattr(dv,'geoms',[dv])],colors=RUSTD,linewidths=1.5,linestyles=[(0,(7,2.4,1.4,2.4))],zorder=5.2))
 
 # ---------- label engine (inches on the map face, origin lower left) ----------
 ren=fig.canvas.get_renderer();X=lambda x:(x-FE0)/SC;Y=lambda y:(y-FN0)/SC;UX=lambda x:FE0+x*SC;UY=lambda y:FN0+y*SC
-gl=np.load(PROC+'groves.npy');bigm=np.r_[False,T0.acres.values>=100][gl]
+gl=np.load(PROC+'groves.npy');bigm=np.r_[False,T0.acres.values>=0][gl]
 def integ(a): return np.pad(a[::4,::4].astype('float64').cumsum(0).cumsum(1),((1,0),(1,0)))
 IB,IA=integ(bigm),integ(np.load(PROC+'m_all.npy'));px=SC/40
 def frac(I,b):
@@ -101,10 +101,13 @@ def point_label(x,y,L,r=.07,maxd=.4,big=.15,name=None,own_first=()):
             if best is None or c<best[0]:best=(c,b,a)
     if best is None:dropped.append(name or L[0][0]);return False
     _,b,a=best;put(L,b,ws,'left' if np.cos(a)>.5 else 'right' if np.cos(a)<-.5 else 'center');placed.append(b);return True
-def grove_label(gid):
-    nm=NAMES[gid][0];r=T0.loc[gid];A=r.acres;s=12.5 if A>=1500 else 11.4 if A>=900 else 10.2 if A>=500 else 9.2 if A>=250 else 8.4
+from scipy import ndimage
+OB=ndimage.find_objects(gl)
+def grove_label(gid):     # anchored to the densest part of the area
+    r=T0.loc[gid];nm=r['name'];A=r.acres;s=12.5 if A>=2400 else 11.4 if A>=1500 else 10.2 if A>=900 else 9.2 if A>=500 else 8.4
     L=[(nm,CI6,s,RUSTD),(f'{A:,.0f} acres',CG6,max(s*.76,7.2),RUST)];w,h,ws=block(L)
-    yy,xx=np.nonzero(gl==gid);j=slice(None,None,max(1,len(yy)//1500));P=np.c_[X(FE0+xx[j]*10+5),Y(FN1-yy[j]*10-5)];kd=cKDTree(P);c0=P.mean(0);best=None
+    o_=OB[gid-1];q_=np.pad(gl[o_]==gid,60);d_=ndimage.gaussian_filter(q_[::4,::4].astype('float32'),7);k_=d_.repeat(4,0).repeat(4,1)[:q_.shape[0],:q_.shape[1]]
+    yy,xx=np.nonzero(q_&(k_>=.5*k_[q_].max()));yy=yy+o_[0].start-60;xx=xx+o_[1].start-60;j=slice(None,None,max(1,len(yy)//1500));P=np.c_[X(FE0+xx[j]*10+5),Y(FN1-yy[j]*10-5)];kd=cKDTree(P);c0=P.mean(0);best=None
     ex=max(np.ptp(P[:,0]),np.ptp(P[:,1]))/2
     for d in np.arange(0,ex+2.3,.09):
         for a in np.radians(np.arange(0,360,15)):
@@ -216,12 +219,12 @@ for n,E,N in SH_:
 
 # ---------- labels in priority order ----------
 path_label(dv,'CONTINENTAL DIVIDE',CZ6,9.6,RUSTD,off=.16,track=.05,near=(430000,4392000),maxturn=95,bg=.4,sm=34);path_label(dv,'CONTINENTAL DIVIDE',CZ6,9.6,RUSTD,off=.16,track=.05,near=(441000,4420000),maxturn=95,bg=.4,sm=34)
-for i in sorted(NAMES,key=lambda i:-T0.acres[i]): grove_label(i)
 for n,x,y in passes:
   if n!='Kenosha Pass': point_label(X(x),Y(y),[(n,CG6,9.4,'#3A2D1B')],big=.25,maxd=.6)
 for n,m_,x,y,e in sorted(peaks,key=lambda p:-p[1]):
     # name and elevation read as one unit beside the triangle
     point_label(X(x),Y(y),[(n,CG6,11 if m_ else 9.5,'#3A2D1B'),(f'{e:,.0f} ft',CI5,8.8 if m_ else 8.2,'#5A4A33')],big=.25,maxd=.6)
+for i in T0.index: grove_label(i)
 for n,t,x,y in sorted(towns,key=lambda p:-p[1]):
     point_label(X(x),Y(y),[(n.upper() if t==3 else n,CZ6 if t==3 else CG6,{3:9.5,2:10.4,1:9}[t],'#2C2418')],r=.055,big=.3,maxd=.5)
 for t,s,near in(('South Platte River',11,(482000,4350000)),('North Fork South Platte River',10.4,(466000,4364000)),('Tarryall Creek',10.4,(452000,4330000)),('Clear Creek',10.4,(470000,4399000)),('Bear Creek',10,(473000,4390000)),('South Boulder Creek',10,(470000,4420000)),('Middle Fork South Platte River',10,(425000,4330000)),('South Fork South Platte River',10,(425000,4312000)),('Fourmile Creek',10,(478000,4288000)),('Fountain Creek',9.6,(500000,4305000)),('Geneva Creek',9.4,(441000,4373000)),('Lost Creek',9.4,(468000,4350000)),('West Plum Creek',9.6,(498000,4350000)),('Trout Creek',9.4,(484000,4318000))):
@@ -295,11 +298,11 @@ TOP=8.02
 def head(x,w,t,y=TOP):
     tx(x,y,t,CZ7,20);sheet.plot([x,x+w],[y-.16]*2,color=INK,lw=.9)
 # 1 grove list
-x0,w0,NL,RH=1.0,9.3,20,.318;head(x0,w0,'LARGEST CONTINUOUS GROVES');y=TOP-.52
-for xx,t,h_ in((x0+.5,'name','left'),(x0+3.5,'area','left'),(x0+6.0,'elevation, ft','center'),(x0+7.55,'acres','right')): tx(xx,y,t,CI5,14,INK2,h_)
+x0,w0,NL,RH=1.0,9.3,20,.318;head(x0,w0,'LARGEST ASPEN AREAS');y=TOP-.52
+for xx,t,h_ in((x0+.5,'name','left'),(x0+3.5,'region','left'),(x0+6.0,'elevation, ft','center'),(x0+7.55,'acres','right')): tx(xx,y,t,CI5,14,INK2,h_)
 mx=T0.acres.iloc[0]
 for i in range(1,NL+1):
-    y=TOP-.55-RH*i;r=T0.loc[i];nm,rg=NAMES[i]
+    y=TOP-.55-RH*i;r=T0.loc[i];nm,rg=r['name'],r.region
     tx(x0+.34,y,str(i),CG7,15.5,RUST,'right');tx(x0+.5,y,nm,CG7,16.5);tx(x0+3.5,y,rg,CI5,15.5,INK2)
     tx(x0+6.0,y,f'{round(r.zmin,-1):,.0f}–{round(r.zmax,-1):,.0f}',CG5,15.5,INK2,'center');tx(x0+7.55,y,f'{r.acres:,.0f}',CG7,16.5,ha='right')
     sheet.add_patch(Rectangle((x0+7.72,y-.02),(w0-7.72)*r.acres/mx,.18,fc=GOLD,ec=RUSTD,lw=.5))
@@ -312,7 +315,7 @@ x2,w2=16.75,6.25;head(x2,w2,'MAP KEY');K2=x2+3.45
 def kt(x,y,t): tx(x+.8,y,t,CG5,16.5)
 def ln_(x,y,**k): sheet.plot([x,x+.6],[y+.065]*2,**k)
 y=TOP-.62
-sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=GOLD,ec=RUSTD,lw=.8));kt(x2,y,'Grove, 100+ acres');y-=.44
+sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=GOLD,ec=RUSTD,lw=.8));kt(x2,y,'Named aspen area');y-=.44
 sheet.add_patch(Rectangle((x2,y-.08),.6,.29,fc=PALE,ec='none'));kt(x2,y,'Other aspen');sheet.add_patch(Rectangle((K2,y-.08),.6,.29,fc='#C9CDB6',ec='#6B5A3C',lw=.5));kt(K2,y,'Unmapped');y-=.44
 ln_(x2,y,color=RUSTD,lw=2.2,ls=(0,(5,2,1.2,2)));kt(x2,y,'Continental Divide');ln_(K2,y,color='#38482F',lw=1.6,ls=(0,(1,2.2)));kt(K2,y,'Wilderness');y-=.44
 ln_(x2,y,color='#6A5640',lw=2.1);kt(x2,y,'Highway');ln_(K2,y,color='#6A5640',lw=.9);kt(K2,y,'Other main road');y-=.44
@@ -328,7 +331,7 @@ def para(x,y,w,txt,s,lead,lh):
     tx(x+(off_ if first else 0),y,cur,CG5,s);return y-lh
 y-=.72;head(x2,w2,'SOURCES',y);y-=.47
 for l,t in(('Aspen:','Copernicus Sentinel-2, 2022–2025; 10 m classification (modeled); method after Cook et al. 2024, Remote Sensing 16:1619'),
-('Grove:','connected canopy, 30 m minimum width'),
+('Aspen area:','canopy acreage by hill or creek basin'),
 ('Habitat:','LANDFIRE LF2024 Existing Vegetation Type; NLCD 2021'),
 ('Terrain, summit elevations:','USGS 3DEP 1/3 arc-second'),
 ('Water:','USGS National Hydrography Dataset'),

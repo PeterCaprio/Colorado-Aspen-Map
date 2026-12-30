@@ -4,7 +4,7 @@ import numpy as np,pandas as pd;from scipy import ndimage as nd;from grid import
 S=importlib.import_module('03_groves').s;f4='float32'
 hx=lambda h:np.array([int(h[i:i+2],16) for i in(1,3,5)],f4)/255
 z0=np.load(PROC+'dem.npy',mmap_mode='r')[S];L=lambda n:np.load(PROC+n+'.npy',mmap_mode='r');h0,gl0,m0,w0=L('hab'),L('groves'),L('m_all'),L('west')
-ac=np.r_[False,pd.read_csv(PROC+'groves.csv').acres.values>=100];lut=np.zeros((16,3),f4)
+ac=np.r_[False,pd.read_csv(PROC+'groves.csv').acres.values>=0];lut=np.zeros((16,3),f4)
 for i,_,c in HAB: lut[i]=hx(c)
 def shade(z):
     zs=nd.gaussian_filter(z,1.3);gy,gx=np.gradient(zs,10);gy=-gy;sl=np.arctan(2*np.hypot(gx,gy));asp=np.arctan2(-gx,-gy);hs=np.zeros_like(z);al=np.radians(38)
